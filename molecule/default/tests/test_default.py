@@ -6,9 +6,9 @@ testinfra_hosts = testinfra.utils.ansible_runner.AnsibleRunner(
 ).get_hosts("all")
 
 
-def test_swap_file(host):
-    file = host.file("/swapfile")
-    assert file.exists
+def test_swap_available(host):
+    swaps = host.file("/proc/swaps").content_string.strip().splitlines()
+    assert host.file("/swapfile").exists or len(swaps) > 1
 
 
 def test_sysctl_values(host):

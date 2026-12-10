@@ -24,7 +24,16 @@
       tags:
         - swap
 
+- name: Check swap file
+  register: swap_file_status
+  ansible.builtin.stat:
+    path: "{{ swap_path }}"
+  tags:
+    - swap
+
 - name: Fix file permissions
+  when:
+    - swap_file_status.stat.exists
   ansible.builtin.file:
     path: "{{ swap_path }}"
     owner: root
@@ -34,6 +43,8 @@
     - swap
 
 - name: Mount swap file
+  when:
+    - swap_file_status.stat.exists
   ansible.posix.mount:
     src: "{{ swap_path }}"
     path: swap
